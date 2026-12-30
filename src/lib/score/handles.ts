@@ -52,3 +52,13 @@ export const KIND_LABEL: Record<MeasureKind, string> = {
   merge: "Merge",
   output: "Output",
 };
+
+export const KIND_HINT: Record<MeasureKind, string> = {
+  input: "The starting text for this score.",
+  prompt: "Wrap the incoming text in a template.",
+  llm: "Send the prompt to a language model.",
+  json: "Pull one field out of a JSON reply.",
+  if: "Split the score into yes and no paths.",
+  merge: "Join the two incoming wires.",
+  output: "The card you read at the end.",
+};

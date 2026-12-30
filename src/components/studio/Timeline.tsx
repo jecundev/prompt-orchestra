@@ -29,7 +29,7 @@ export function Timeline({
       ) : null}
       <ol>
         {lines.map((line) => (
-          <li key={line.measureId}>
+          <li key={line.measureId} data-status={line.status}>
             <header>
               <strong>{line.measureId}</strong>
               <span>

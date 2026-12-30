@@ -3,19 +3,52 @@
 import { KIND_LABEL } from "@/lib/score/handles";
 import type { Measure } from "@/lib/score/types";
 
+type WirePreview = {
+  id: string;
+  source: string;
+  target: string;
+};
+
 type Props = {
   measure: Measure | null;
+  wire: WirePreview | null;
   onChange: (measure: Measure) => void;
   onDelete: () => void;
   readOnly?: boolean;
 };
 
-export function Inspector({ measure, onChange, onDelete, readOnly }: Props) {
+export function Inspector({
+  measure,
+  wire,
+  onChange,
+  onDelete,
+  readOnly,
+}: Props) {
+  if (wire && !measure) {
+    return (
+      <aside className="inspector">
+        <div className="inspector-head">
+          <h2>Wire</h2>
+          {!readOnly ? (
+            <button type="button" className="text-btn" onClick={onDelete}>
+              Remove
+            </button>
+          ) : null}
+        </div>
+        <p className="muted">
+          {wire.source} → {wire.target}
+        </p>
+      </aside>
+    );
+  }
+
   if (!measure) {
     return (
       <aside className="inspector">
         <h2>Measure</h2>
-        <p className="muted">Pick a card on the staff, or add one from the left.</p>
+        <p className="muted">
+          Pick a card or a wire on the staff, or add a card from the palette.
+        </p>
       </aside>
     );
   }

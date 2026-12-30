@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  Background,
   Controls,
   ReactFlow,
   addEdge,
@@ -14,7 +13,7 @@ import "@xyflow/react/dist/style.css";
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import type { RunEvent } from "@/lib/engine/run";
-import { defaultData, KIND_LABEL } from "@/lib/score/handles";
+import { defaultData } from "@/lib/score/handles";
 import {
   flowToScore,
   newId,
@@ -22,9 +21,9 @@ import {
   type MeasureNode as MeasureNodeType,
 } from "@/lib/score/flow";
 import type { MeasureKind, ScoreDocument } from "@/lib/score/types";
-import { MEASURE_KINDS } from "@/lib/score/types";
 import { Inspector } from "./Inspector";
 import { MeasureNode } from "./MeasureNode";
+import { Palette } from "./Palette";
 import { Timeline } from "./Timeline";
 
 const nodeTypes = { measure: MeasureNode };
@@ -41,6 +40,7 @@ export function Studio({ initial, scoreId, readOnly }: Props) {
   const [nodes, setNodes, onNodesChange] = useNodesState(start.nodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(start.edges);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
   const [savedId, setSavedId] = useState(scoreId);
   const [events, setEvents] = useState<RunEvent[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -52,6 +52,7 @@ export function Studio({ initial, scoreId, readOnly }: Props) {
   const [notice, setNotice] = useState<string | null>(null);
 
   const selected = nodes.find((node) => node.id === selectedId)?.data.measure ?? null;
+  const selectedEdge = edges.find((edge) => edge.id === selectedEdgeId) ?? null;
 
   const onConnect = useCallback(
     (connection: Connection) => {
@@ -82,6 +83,7 @@ export function Studio({ initial, scoreId, readOnly }: Props) {
       { id, type: "measure", position: measure.position, data: { measure } },
     ]);
     setSelectedId(id);
+    setSelectedEdgeId(null);
   }
 
   function updateMeasure(measure: MeasureNodeType["data"]["measure"]) {
@@ -95,6 +97,11 @@ export function Studio({ initial, scoreId, readOnly }: Props) {
   }
 
   function removeSelected() {
+    if (selectedEdgeId) {
+      setEdges((current) => current.filter((edge) => edge.id !== selectedEdgeId));
+      setSelectedEdgeId(null);
+      return;
+    }
     if (!selectedId) return;
     setNodes((current) => current.filter((node) => node.id !== selectedId));
     setEdges((current) =>
@@ -212,6 +219,13 @@ export function Studio({ initial, scoreId, readOnly }: Props) {
 
   return (
     <div className="studio">
+      <div className="ink-bar" aria-hidden="true">
+        <span className="ink-bone" />
+        <span className="ink-lamp" />
+        <span className="ink-vermilion" />
+        <span className="ink-pine" />
+        <span className="ink-saffron" />
+      </div>
       <header className="studio-bar">
         <Link href="/" className="wordmark">
           Prompt Orchestra
@@ -246,26 +260,14 @@ export function Studio({ initial, scoreId, readOnly }: Props) {
 
       <div className="studio-body">
         {!readOnly ? (
-          <nav className="palette" aria-label="Add a measure">
-            {MEASURE_KINDS.map((kind) => (
-              <button key={kind} type="button" onClick={() => addMeasure(kind)}>
-                {KIND_LABEL[kind]}
-              </button>
-            ))}
-            <label className="byok">
-              Your key
-              <input
-                type="password"
-                value={apiKey}
-                autoComplete="off"
-                placeholder="Optional"
-                onChange={(event) => {
-                  setApiKey(event.target.value);
-                  sessionStorage.setItem("po_byok", event.target.value);
-                }}
-              />
-            </label>
-          </nav>
+          <Palette
+            apiKey={apiKey}
+            onAdd={addMeasure}
+            onApiKey={(value) => {
+              setApiKey(value);
+              sessionStorage.setItem("po_byok", value);
+            }}
+          />
         ) : (
           <nav className="palette">
             <p className="muted">Shared score. Read only.</p>
@@ -280,16 +282,54 @@ export function Studio({ initial, scoreId, readOnly }: Props) {
             onNodesChange={readOnly ? undefined : onNodesChange}
             onEdgesChange={readOnly ? undefined : onEdgesChange}
             onConnect={onConnect}
-            onNodeClick={(_, node) => setSelectedId(node.id)}
+            onNodeClick={(_, node) => {
+              setSelectedId(node.id);
+              setSelectedEdgeId(null);
+            }}
+            onEdgeClick={(_, edge) => {
+              setSelectedEdgeId(edge.id);
+              setSelectedId(null);
+            }}
+            onPaneClick={() => {
+              setSelectedId(null);
+              setSelectedEdgeId(null);
+            }}
+            onNodesDelete={(deleted) => {
+              if (deleted.some((node) => node.id === selectedId)) {
+                setSelectedId(null);
+              }
+            }}
+            onEdgesDelete={(deleted) => {
+              if (deleted.some((edge) => edge.id === selectedEdgeId)) {
+                setSelectedEdgeId(null);
+              }
+            }}
+            deleteKeyCode={readOnly ? null : ["Backspace", "Delete"]}
+            defaultEdgeOptions={{ interactionWidth: 28 }}
             fitView
+            minZoom={0.15}
+            fitViewOptions={{ padding: 56 }}
+            onInit={(instance) => {
+              requestAnimationFrame(() => {
+                instance.fitView({ padding: 56 });
+              });
+            }}
           >
-            <Background gap={18} color="#d7cbb8" />
             <Controls showInteractive={!readOnly} />
           </ReactFlow>
         </div>
 
         <Inspector
           measure={selected}
+          wire={
+            selectedEdge
+              ? {
+                  id: selectedEdge.id,
+                  source: selectedEdge.source,
+                  target: selectedEdge.target,
+                }
+              : null
+          }
           onChange={updateMeasure}
           onDelete={removeSelected}
           readOnly={readOnly}
