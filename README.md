@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Prompt Orchestra
 
-## Getting Started
+I built this as a public sketch of full-stack work: a Next.js studio, Postgres, and a language-model loop you can actually watch. It is a toy. It is not a product, and I am not selling it.
 
-First, run the development server:
+You draw a short score of cards — input, prompt, model, JSON, if, merge, output — then run it. Each card shows what it received, what it returned, and how long it took.
+
+![The studio after a JSON card run](docs/studio.png)
+
+## Try it
+
+The live demo uses a shared key with a small hourly budget. If the budget is gone, paste your own OpenAI-compatible key in the studio. The key stays in the browser tab.
+
+To run it yourself:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+cp .env.example .env.local
+docker compose up -d
+pnpm install
+pnpm db:migrate
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). If that port is busy, `pnpm dev --port 3010`. For an offline rehearsal, set `LLM_MOCK=1` in `.env.local`. The studio will stream canned replies and never call a model.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+A local llama.cpp server works if you set `OPENAI_BASE_URL` and leave a dummy `OPENAI_API_KEY`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## What is in the box
 
-## Learn More
+- Next.js App Router, TypeScript, React Flow
+- Postgres through Drizzle
+- A small DAG runner: cycle checks, parallel layers, skipped branches
+- Cookie drafts, read-only share links, run history for the current session
 
-To learn more about Next.js, take a look at the following resources:
+The runner and the validators have unit tests. CI also opens an example score in Chromium and checks that a run finishes.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Limits
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The canvas wants a desktop window. There are no accounts, no teams, and no marketplace. See [NOTES.md](NOTES.md) for the decisions behind those limits.
 
-## Deploy on Vercel
+## License
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT. Jean Carlo Uzcátegui.
