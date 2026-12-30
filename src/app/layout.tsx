@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Fraunces, Source_Sans_3 } from "next/font/google";
 import type { ReactNode } from "react";
+import "@xyflow/react/dist/style.css";
 import "./globals.css";
 
 const fraunces = Fraunces({

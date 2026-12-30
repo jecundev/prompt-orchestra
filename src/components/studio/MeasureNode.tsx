@@ -10,7 +10,8 @@ export function MeasureNode({ data, selected }: NodeProps<MeasureNodeType>) {
 
   return (
     <div
-      className={`measure-card ${selected ? "is-selected" : ""} ${status ? `is-${status}` : ""}`}
+      className={`measure-card kind-${measure.kind} ${selected ? "is-selected" : ""} ${status ? `is-${status}` : ""}`}
+      data-kind={measure.kind}
     >
       {measure.kind !== "input" && measure.kind !== "merge" ? (
         <Handle type="target" id="in" position={Position.Left} />
