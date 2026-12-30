@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, Source_Sans_3 } from "next/font/google";
+import type { ReactNode } from "react";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
   icons: { icon: "/mark.svg" },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${fraunces.variable} ${sourceSans.variable}`}>
       <body>{children}</body>
